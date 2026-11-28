@@ -527,7 +527,12 @@ export default defineContentScript({
       // The writing sheet and its drafts keep one shape (see the stylesheet);
       // X's other compose pages (media editor, schedule) size themselves.
       const sheetPath = /^\/compose\/(post|tweet)\/?$/.test(location.pathname) || /^\/compose\/(post|tweet)\/unsent\b/.test(location.pathname);
-      if (sheetPath !== html.hasAttribute('data-rx-csheet')) toggleAttr('data-rx-csheet', sheetPath);
+      // Keep the writing sheet in place until its closing dialog is gone.
+      // Other compose pages must still take their own size immediately.
+      if (sheetPath !== html.hasAttribute('data-rx-csheet') &&
+        (sheetPath || location.pathname.startsWith('/compose/') || !document.querySelector('#layers [aria-modal="true"]'))) {
+        toggleAttr('data-rx-csheet', sheetPath);
+      }
       // Analytics is drawn with X's newer design system inside the old shell;
       // its rules are scoped to this mark (see "Analytics" in classic.css).
       const anPath = location.pathname.startsWith('/i/account_analytics');
@@ -857,7 +862,11 @@ export default defineContentScript({
       // On at once; off only after it has been gone a while. Dropped the
       // moment the dialog began to close, its rules left mid-animation and
       // X's own box showed for the last frames, a jump to the side.
-      if (html.hasAttribute('data-rx-compose') && !location.pathname.startsWith('/compose/') && !document.querySelector('#layers [aria-modal="true"]')) toggleAttr('data-rx-compose', false);
+      if ((html.hasAttribute('data-rx-compose') || html.hasAttribute('data-rx-csheet')) &&
+        !location.pathname.startsWith('/compose/') && !document.querySelector('#layers [aria-modal="true"]')) {
+        toggleAttr('data-rx-compose', false);
+        toggleAttr('data-rx-csheet', false);
+      }
       if (comp) composerGone = 0;
       else if (composerOn && !composerGone) composerGone = performance.now();
       if (comp !== composerOn && (comp || performance.now() - composerGone > 2000)) {
