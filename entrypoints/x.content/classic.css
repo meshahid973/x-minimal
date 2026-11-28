@@ -451,6 +451,15 @@ article[data-rx-focal] a[href*='/status/']:has(time) ~ * {
   border-radius: 8px !important;
   border: 1px solid var(--rx-line-2) !important;
   box-shadow: var(--rx-shadow) !important;
+  overflow: hidden !important;
+}
+/* Clip the inner panels to the dialog's own radius, rather than leaving
+ * a gap between the border and X's more rounded panel. */
+#layers [role='dialog'][aria-labelledby='modal-header'] > div,
+#layers [role='dialog'][aria-labelledby='modal-header'] > div > div,
+#layers [aria-modal='true'] [aria-labelledby='modal-header'] > div,
+#layers [aria-modal='true'] [aria-labelledby='modal-header'] > div > div {
+  border-radius: 0 !important;
 }
 [data-testid='unsentButton'],
 [data-testid='unsentButton'] [dir], [data-testid='unsentButton'] > div {
@@ -3911,6 +3920,11 @@ html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] {
   min-width: 0 !important;
   max-width: 640px !important;
   border-radius: 10px !important;
+  overflow: hidden !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] > div,
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] > div > div {
+  border-radius: 0 !important;
 }
 html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] [data-testid^='UserAvatar-Container'] {
   width: 32px !important;
